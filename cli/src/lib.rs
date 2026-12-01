@@ -875,6 +875,15 @@ pub enum AgentsCommands {
     },
     /// Import the past sessions of the coding agents already connected
     Import,
+    /// Compare the token usage an import would report with what each agent recorded, offline
+    VerifyUsage {
+        /// Only this agent (codex or claude)
+        #[arg(long)]
+        agent: Option<String>,
+        /// Fail when an agent's total differs by more than this many percent
+        #[arg(long, default_value_t = 1.0)]
+        max_gap: f64,
+    },
     /// Show how the coding-agent import is going and what is still waiting to send
     Status,
     /// Run the import `agents setup` starts in the background.
@@ -1803,6 +1812,9 @@ pub fn dispatch_agent_ops(cmd: AgentOpsCommands) -> Result<()> {
             }),
             AgentsCommands::Import => commands::integration::import(),
             AgentsCommands::Status => commands::integration::import_status(),
+            AgentsCommands::VerifyUsage { agent, max_gap } => {
+                commands::integration::verify_usage(agent.as_deref(), max_gap)
+            }
             AgentsCommands::ImportWorker => commands::integration::import_worker(),
             AgentsCommands::Report { agent } => commands::integration::report(&agent),
             AgentsCommands::Ls => commands::agents::cmd_ls(),

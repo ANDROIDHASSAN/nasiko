@@ -659,6 +659,18 @@ fn parse_token_usage_lines(content: &str) -> Option<TokenUsage> {
     content.lines().filter_map(token_usage_line).next_back()
 }
 
+/// The rollout's own cumulative usage, from its last `token_count` event: fresh input, output, cache
+/// read and cache write.
+pub(in crate::commands::integration) fn rollout_usage(rollout: &str) -> Option<[u64; 4]> {
+    let usage = rollout.lines().rev().find_map(token_usage_line)?;
+    Some([
+        usage.fresh_input(),
+        usage.output,
+        usage.cache_read,
+        usage.cache_write,
+    ])
+}
+
 fn token_usage_line(line: &str) -> Option<TokenUsage> {
     token_usage_entry(&serde_json::from_str(line).ok()?)
 }

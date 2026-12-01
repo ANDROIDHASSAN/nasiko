@@ -340,7 +340,7 @@ fn ordered_commit(
     mark()
 }
 
-fn complete_turns(turns: &[Turn]) -> Vec<Turn> {
+pub(super) fn complete_turns(turns: &[Turn]) -> Vec<Turn> {
     turns
         .iter()
         .filter(|turn| !turn.is_empty() && turn.response.is_some())

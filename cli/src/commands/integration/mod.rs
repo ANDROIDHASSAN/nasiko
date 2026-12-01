@@ -29,6 +29,7 @@ mod sanitize;
 mod setup;
 mod state;
 mod sync;
+mod verify;
 mod windows;
 
 use anyhow::{Context, Result, bail};
@@ -1136,6 +1137,11 @@ pub fn setup(options: SetupOptions) -> Result<()> {
 /// `nasiko agents import` — see [`setup`].
 pub fn import() -> Result<()> {
     setup::import()
+}
+
+/// Compares what an import would report for each past session with the agent's own usage record.
+pub fn verify_usage(agent_id: Option<&str>, max_gap: f64) -> Result<()> {
+    verify::verify_usage(agent_id.map(resolve).transpose()?, max_gap)
 }
 
 /// Imports the connected agents' past sessions in the background, each to where it reports now —
